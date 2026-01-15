@@ -1,5 +1,6 @@
 #include <ninecraft/gfx/gles_compat.h>
 
+#ifndef NINECRAFT_HEADLESS
 FLOAT_ABI_FIX void gl_alpha_func(GLenum func, GLclampf ref) {
     glAlphaFunc(func, ref);
 }
@@ -383,3 +384,4 @@ void gl_uniform_1_i(GLint location, GLint v0) {
 void gl_buffer_sub_data(GLenum target, GLintptr offset, GLsizeiptr size, const void *data) {
     glBufferSubData(target, offset, size, data);
 }
+#endif
