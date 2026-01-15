@@ -1486,7 +1486,6 @@ static bool detect_version() {
     return found;
 }
 
-<<<<<<< HEAD
 int AppPlatform_android$getKeyboardHeight(void *__this) {
     return 0;
 }
@@ -1553,26 +1552,12 @@ void fmod_anjni() {
     anjni_add_method(org_fmod_audiodevice, ANJNI_METHOD_TYPE_BOOLEAN, "init", "(IIII)Z", 0, 0, org_fmod_audiodevice_init);
     anjni_add_method(org_fmod_audiodevice, ANJNI_METHOD_TYPE_VOID, "write", "([BI)V", 0, 0, org_fmod_audiodevice_write);
     anjni_add_method(org_fmod_audiodevice, ANJNI_METHOD_TYPE_VOID, "close", "()V", 0, 0, org_fmod_audiodevice_close);
+}
 
-#define CALL(symbol, ret, ...) ((ret(*)(__VA_ARGS__))android_dlsym(handle, symbol))
-#define CALLV(obj, off, ret, ...) ((ret(*)(__VA_ARGS__))(*(void**)(*(char**)obj + off)))
-
-typedef void ExternalFileLevelStorageSource;
-typedef void ServerInstance;
-typedef void AppPlatform;
-typedef void LevelSettings;
-typedef void MinecraftClient;
-
-ServerInstance* server;
-void init_server(int version_id, char *storage_path) {
-    android_string_t storageRoot;
-    android_string_cstr(&storageRoot, storage_path);
-=======
 void *init_server(int version_id, char *storage_path, char *level_path, char *level_name, char *motd, int port, int max_players) {
     void *external_storage_source, *server_instance;
     int level_settings;
     android_string_t storage_path_an, level_path_an, level_name_an, motd_an;
->>>>>>> d70f1ea (updated init_server to fit existing code standards)
     
     android_string_cstr(&storage_path_an, storage_path);
     android_string_cstr(&level_path_an, level_path);
@@ -1771,7 +1756,6 @@ int main(int argc, char **argv) {
     so_libandroid = android_library_create("libandroid.so");
     so_libopensles = android_library_create("libOpenSLES.so");
     so_libz = android_library_create("libz.so");
-
     so_libgnustl_shared = load_library("libgnustl_shared.so", false);
     so_libfmod = load_library("libfmod.so", false);
 
