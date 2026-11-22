@@ -430,16 +430,4 @@ unsigned int gl_fb_complete(unsigned int target) {
     return 0x8CD5; /* GL_FRAMEBUFFER_COMPLETE */
 }
 
-extern int gl_zero(void);
-extern int egl_true(void);
-extern void *egl_nonzero_ptr(void);
-extern int egl_get_error(void);
-extern int egl_choose_config(void *display, int *attributes, void **configs, int size, int *num);
-extern int egl_out_int_true(void *display, void *config, int attributes, int *value);
-extern int egl_initialize(void *display, int *major, int *minor);
-extern int egl_query_surface(void *display, void *surface, int attributes, int *value);
-extern void gl_gen(int n, unsigned int *ids);
-extern void gl_get_integerv(unsigned int pname, int *params);
-extern unsigned int gl_fb_complete(unsigned int target);
-
 #endif
