@@ -39,6 +39,7 @@
 #include <ancmp/android_stat.h>
 
 #include <ancmp/hooks.h>
+#include <ancmp/android_io.h>
 #include <ancmp/android_dlfcn.h>
 #include <ancmp/linker.h>
 #include <ancmp/abi_fix.h>
@@ -1216,6 +1217,31 @@ void gles_hook() {
     add_custom_hook("glDeleteShader", (void *)gl_delete_shader);
     add_custom_hook("glUniform1i", (void *)gl_uniform_1_i);
     add_custom_hook("glBufferSubData", (void *)gl_buffer_sub_data);
+    add_custom_hook("eglChooseConfig", (void *)egl_choose_config);
+    add_custom_hook("eglCreateContext", (void *)egl_nonzero_ptr);
+    add_custom_hook("eglCreateWindowSurface", (void *)egl_nonzero_ptr);
+    add_custom_hook("eglDestroyContext", (void *)egl_true);
+    add_custom_hook("eglDestroySurface", (void *)egl_true);
+    add_custom_hook("eglGetConfigAttrib", (void *)egl_out_int_true);
+    add_custom_hook("eglGetDisplay", (void *)egl_nonzero_ptr);
+    add_custom_hook("eglGetError", (void *)egl_get_error);
+    add_custom_hook("eglGetProcAddress", (void *)egl_true);
+    add_custom_hook("eglInitialize", (void *)egl_initialize);
+    add_custom_hook("eglMakeCurrent", (void *)egl_true);
+    add_custom_hook("eglQuerySurface", (void *)egl_query_surface);
+    add_custom_hook("eglSwapBuffers", (void *)egl_true);
+    add_custom_hook("eglTerminate", (void *)egl_true);
+    add_custom_hook("glBindFramebuffer", (void *)gl_zero);
+    add_custom_hook("glBindRenderbuffer", (void *)gl_zero);
+    add_custom_hook("glCheckFramebufferStatus", (void *)gl_fb_complete);
+    add_custom_hook("glDeleteFramebuffers", (void *)gl_zero);
+    add_custom_hook("glDeleteRenderbuffers", (void *)gl_zero);
+    add_custom_hook("glFramebufferRenderbuffer", (void *)gl_zero);
+    add_custom_hook("glFramebufferTexture2D", (void *)gl_zero);
+    add_custom_hook("glGenFramebuffers", (void *)gl_gen);
+    add_custom_hook("glGenRenderbuffers", (void *)gl_gen);
+    add_custom_hook("glGetIntegerv", (void *)gl_get_integerv);
+    add_custom_hook("glRenderbufferStorage", (void *)gl_zero);
 }
 
 int __my_srget(FILE *astream) {
@@ -1607,10 +1633,28 @@ void sighandler(int sigid) {
     sigstop = 1;
 }
 
+static void libc_hook(void) {
+    add_custom_hook("fseeko", (void *)android_fseek);
+    add_custom_hook("ftello", (void *)android_ftell);
+}
+
+static void zlib_hook(void) {
+    add_custom_hook("compressBound", (void *)compressBound);
+    add_custom_hook("crc32", (void *)crc32);
+    add_custom_hook("deflate", (void *)deflate);
+    add_custom_hook("deflateEnd", (void *)deflateEnd);
+    add_custom_hook("deflateInit_", (void *)deflateInit_);
+    add_custom_hook("deflateInit2_", (void *)deflateInit2_);
+    add_custom_hook("inflate", (void *)inflate);
+    add_custom_hook("inflateEnd", (void *)inflateEnd);
+    add_custom_hook("inflateInit_", (void *)inflateInit_);
+    add_custom_hook("inflateInit2_", (void *)inflateInit2_);
+}
+
 int main(int argc, char **argv) {
     struct soinfo *so_liblog, *so_libgles, *so_libgles2, *so_libegl;
     struct soinfo *so_libandroid, *so_libopensles, *so_libz, *so_libgnustl_shared, *so_libfmod;
-    char *storage_path, *mods_path, *ovc_path, *icon_path, *global_overrides_path;
+    char *storage_path = NULL, *mods_path = NULL, *ovc_path = NULL, *icon_path = NULL, *global_overrides_path = NULL;
     static struct stat st = {0};
     int icon_width, icon_height;
     SDL_GLContext gl_context;
@@ -1793,6 +1837,10 @@ int main(int argc, char **argv) {
     so_libandroid = android_library_create("libandroid.so");
     so_libopensles = android_library_create("libOpenSLES.so");
     so_libz = android_library_create("libz.so");
+
+    libc_hook();
+    zlib_hook();
+
     so_libgnustl_shared = load_library("libgnustl_shared.so", false);
     so_libfmod = load_library("libfmod.so", false);
 

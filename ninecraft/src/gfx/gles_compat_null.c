@@ -385,4 +385,61 @@ void gl_uniform_1_i(GLint location, GLint v0) {
 void gl_buffer_sub_data(GLenum target, GLintptr offset, GLsizeiptr size, const void *data) {
     return;
 }
+
+int gl_zero() {
+    return 0;
+}
+
+int egl_true() {
+    return 1;
+}
+
+void* egl_nonzero_ptr() {
+    return (void *)1;
+}
+
+int egl_get_error() {
+    return 0x3000; /* EGL_SUCCESS */
+}
+
+int egl_choose_config(void* display, int* attributes, void** configs, int size, int* num) {
+    return 1;
+}
+
+int egl_out_int_true(void* display, void* config, int attributes, int* value) {
+    return 1;
+}
+
+int egl_initialize(void* display, int* major, int* minor) {
+    return 1;
+}
+
+int egl_query_surface(void* display, void* surface, int attributes, int* value) {
+    return 1;
+}
+
+void gl_gen(int n, unsigned int* ids) {
+    return;
+}
+
+void gl_get_integerv(unsigned int pname, int* params) {
+    return;
+}
+
+unsigned int gl_fb_complete(unsigned int target) {
+    return 0x8CD5; /* GL_FRAMEBUFFER_COMPLETE */
+}
+
+extern int gl_zero(void);
+extern int egl_true(void);
+extern void *egl_nonzero_ptr(void);
+extern int egl_get_error(void);
+extern int egl_choose_config(void *display, int *attributes, void **configs, int size, int *num);
+extern int egl_out_int_true(void *display, void *config, int attributes, int *value);
+extern int egl_initialize(void *display, int *major, int *minor);
+extern int egl_query_surface(void *display, void *surface, int attributes, int *value);
+extern void gl_gen(int n, unsigned int *ids);
+extern void gl_get_integerv(unsigned int pname, int *params);
+extern unsigned int gl_fb_complete(unsigned int target);
+
 #endif
