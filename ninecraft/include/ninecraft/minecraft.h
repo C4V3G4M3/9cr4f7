@@ -419,6 +419,7 @@
 #endif
 
 #if defined(__i386__) || defined(_M_IX86)
+#define MINECRAFTCLIENT_SIZE_0_14_1 0x1D8
 #define MINECRAFTCLIENT_SIZE_0_12_3 0x1B8
 #define MINECRAFTCLIENT_SIZE_0_12_2 0x1B8
 #define MINECRAFTCLIENT_SIZE_0_12_1 0x1B8
@@ -768,13 +769,9 @@ typedef void (*server_instance_construct_t)(void *server_instance, void *externa
 
 extern server_instance_construct_t server_instance_construct;
 
-typedef void (*server_instance_load_level_t)(void *server_instance, android_string_t *level_path, android_string_t *level_name, void *level_settings);
+typedef void (*minecraft_client_start_local_server_t)(void *minecraft_client_instance, android_string_t *lavel_name, android_string_t *level_seed, int level_settings);
 
-extern server_instance_load_level_t server_instance_load_level;
-
-typedef void (*server_instance_start_server_t)(void *server_instance, android_string_t *motd, int port, int max_players);
-
-extern server_instance_start_server_t server_instance_start_server;
+extern minecraft_client_start_local_server_t minecraft_client_start_local_server;
 
 typedef void (*minecraft_client_leave_game_t)(void *minecraft_client, bool return_to_title_screen);
 

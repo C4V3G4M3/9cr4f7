@@ -1449,6 +1449,8 @@ static bool detect_version() {
             version_id = version_id_0_12_2;
         } else if (strcmp(verstr, "v0.12.3 alpha") == 0) {
             version_id = version_id_0_12_3;
+        } else if (strcmp(verstr, "v0.14.1 alpha") == 0) {
+            version_id = version_id_0_14_1;
         } else {
             puts("Unsupported Version!");
             found = false;
@@ -1582,25 +1584,28 @@ void fmod_anjni() {
 }
 
 void *init_server(int version_id, char *storage_path, char *level_path, char *level_name, char *motd, int port, int max_players) {
-    void *external_storage_source, *server_instance;
+    puts("*init_server head");
+    void *external_storage_source;
     int level_settings;
-    android_string_t storage_path_an, level_path_an, level_name_an, motd_an;
+    android_string_t storage_path_an, level_path_an, level_name_an, motd_an, level_seed_an;
     
     android_string_cstr(&storage_path_an, storage_path);
     android_string_cstr(&level_path_an, level_path);
     android_string_cstr(&level_name_an, level_name);
+    android_string_cstr(&level_seed_an, "0");
     android_string_cstr(&motd_an, motd);
     
     external_storage_source = malloc(get_external_level_storage_size(version_id));
     external_level_storage_construct(external_storage_source, &storage_path_an);
     
-    server_instance = malloc(get_server_instance_size(version_id));
-    server_instance_construct(server_instance, external_storage_source);
+    //server_instance = malloc(get_server_instance_size(version_id));
+    //server_instance_construct(server_instance, external_storage_source);
     
     level_settings = -1;
-    server_instance_load_level(server_instance, &level_path_an, &level_name_an, &level_settings);
-    server_instance_start_server(server_instance, &motd_an, port, max_players);
-    return server_instance;
+    //server_instance_load_level(server_instance, &level_path_an, &level_name_an, &level_settings);
+    //server_instance_start_server(server_instance, &motd_an, port, max_players);
+    minecraft_client_start_local_server(ninecraft_app, &level_name_an, &level_seed_an, level_settings);
+    //return server_instance;
 }
 
 bool get_level_name(char *storage_path, char *level_file_name, char *level_name, int level_name_size) {
@@ -1992,6 +1997,8 @@ int main(int argc, char **argv) {
         ninecraft_app_size = MINECRAFTCLIENT_SIZE_0_12_2;
     } else if (version_id == version_id_0_12_3) {
         ninecraft_app_size = MINECRAFTCLIENT_SIZE_0_12_3;
+    } else if (version_id == version_id_0_14_1) {
+        ninecraft_app_size = MINECRAFTCLIENT_SIZE_0_14_1;
     }
     ninecraft_app = malloc(ninecraft_app_size);
     if (version_id >= version_id_0_9_0 && version_id <= version_id_0_9_5) {
@@ -2109,7 +2116,7 @@ int main(int argc, char **argv) {
             DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroid4sendEv"), ninecraft_http_send, 1);
             DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroid5abortEv"), ninecraft_http_abort, 1);
             DETOUR(android_dlsym(handle, "_ZN12AndroidStore21createGooglePlayStoreERKSsR13StoreListener"), GET_SYSV_WRAPPER(ninecraft_store_create), 1);
-        } else if (version_id >= version_id_0_12_1) {
+        } else if (version_id >= version_id_0_12_1  && version_id <= version_id_0_12_3) {
             memcpy(&platform_vtable_0_12_1, plat->vtable, sizeof(app_platform_vtable_0_12_1_t));
             plat->vtable = (void **)&platform_vtable_0_12_1;
             platform_vtable_0_12_1.getDataUrl = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDataUrl);
@@ -2152,6 +2159,49 @@ int main(int argc, char **argv) {
             DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroid5abortEv"), ninecraft_http_abort, 1);
             DETOUR(android_dlsym(handle, "_ZN12AndroidStore21createGooglePlayStoreERKSsR13StoreListener"), GET_SYSV_WRAPPER(ninecraft_store_create), 1);
             DETOUR(android_dlsym(handle, "_ZN19AppPlatform_android17getKeyboardHeightEv"), AppPlatform_android$getKeyboardHeight, 1);
+        } else if (version_id >= version_id_0_14_1) {
+            memcpy(&platform_vtable_0_14_1, plat->vtable, sizeof(app_platform_vtable_0_14_1_t));
+            plat->vtable = (void **)&platform_vtable_0_14_1;
+            platform_vtable_0_14_1.getDataUrl = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDataUrl);
+            platform_vtable_0_14_1.getImagePath = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getImagePath);
+            platform_vtable_0_14_1.loadPNG = (void *)AppPlatform_linux$loadPNG_0_9_0;
+            platform_vtable_0_14_1.loadTGA = (void *)AppPlatform_linux$loadTGA_0_9_0;
+            platform_vtable_0_14_1.getDateString = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDateString);
+            platform_vtable_0_14_1.readAssetFile = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$readAssetFile_0_9_0);
+            platform_vtable_0_14_1.getScreenHeight = (void *)AppPlatform_linux$getScreenHeight;
+            platform_vtable_0_14_1.getScreenWidth = (void *)AppPlatform_linux$getScreenWidth;
+            platform_vtable_0_14_1.getScreenType = (void *)AppPlatform_linux$getScreenType;
+            platform_vtable_0_14_1.showKeyboard = (void *)AppPlatform_linux$showKeyboard;
+            platform_vtable_0_14_1.hideKeyboard = (void *)AppPlatform_linux$hideKeyboard;
+            platform_vtable_0_14_1.getBroadcastAddresses = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getBroadcastAddresses);
+            platform_vtable_0_14_1.getAvailableMemory = (void *)AppPlatform_linux$getAvailableMemory;
+            platform_vtable_0_14_1.getPlatformStringVar = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getPlatformStringVar);
+            platform_vtable_0_14_1.isNetworkEnabled = (void *)AppPlatform_linux$isNetworkEnabled;
+            platform_vtable_0_14_1.getPixelsPerMillimeter = (void *)AppPlatform_linux$getPixelsPerMillimeter;
+            platform_vtable_0_14_1.swapBuffers = (void *)AppPlatform_linux$swapBuffers;
+            platform_vtable_0_14_1.getSystemRegion = (void *)AppPlatform_linux$getSystemRegion;
+            platform_vtable_0_14_1.getGraphicsVendor = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getGraphicsVendor);
+            platform_vtable_0_14_1.getGraphicsRenderer = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getGraphicsRenderer);
+            platform_vtable_0_14_1.getGraphicsVersion = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getGraphicsVersion);
+            platform_vtable_0_14_1.getGraphicsExtensions = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getGraphicsExtensions);
+            platform_vtable_0_14_1.getExternalStoragePath = (void *)AppPlatform_linux$getExternalStoragePath;
+            platform_vtable_0_14_1.getInternalStoragePath = (void *)AppPlatform_linux$getInternalStoragePath;
+            platform_vtable_0_14_1.getUserdataPath = (void *)AppPlatform_linux$getUserdataPath;
+            platform_vtable_0_14_1.getApplicationId = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getApplicationId);
+            platform_vtable_0_14_1.getDeviceId = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDeviceId);
+            platform_vtable_0_14_1.createUUID = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$createUUID);
+            platform_vtable_0_14_1.isFirstSnoopLaunch = (void *)AppPlatform_linux$isFirstSnoopLaunch;
+            platform_vtable_0_14_1.hasHardwareInformationChanged = (void *)AppPlatform_linux$hasHardwareInformationChanged;
+            platform_vtable_0_14_1.isTablet = (void *)AppPlatform_linux$isTablet;
+            platform_vtable_0_14_1.pickImage = (void *)AppPlatform_linux$pickImage;
+            platform_vtable_0_14_1.hideMousePointer = (void *)grab_mouse;
+            platform_vtable_0_14_1.showMousePointer = (void *)release_mouse;
+
+            DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroidC2ER11HTTPRequest"), ninecraft_http_construct, 1);
+            DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroid4sendEv"), ninecraft_http_send, 1);
+            DETOUR(android_dlsym(handle, "_ZN26HTTPRequestInternalAndroid5abortEv"), ninecraft_http_abort, 1);
+            DETOUR(android_dlsym(handle, "_ZN12AndroidStore21createGooglePlayStoreERKSsR13StoreListener"), GET_SYSV_WRAPPER(ninecraft_store_create), 1);
+            DETOUR(android_dlsym(handle, "_ZNK19AppPlatform_android17getKeyboardHeightEv"), AppPlatform_android$getKeyboardHeight, 1);
         }
         context->platform = plat;
 #ifdef _WIN32

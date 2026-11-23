@@ -140,6 +140,8 @@ extern int AppPlatform_linux$getScreenHeight(AppPlatform_linux *app_platform);
 
 extern int AppPlatform_linux$getScreenWidth(AppPlatform_linux *app_platform);
 
+extern int AppPlatform_linux$getScreenType(AppPlatform_linux *app_platform);
+
 EXTERN_SYSV_WRAPPER(AppPlatform_linux$getUserInput);
 extern void AppPlatform_linux$getUserInput(android_vector_t *ret, AppPlatform_linux *app_platform);
 
@@ -202,6 +204,8 @@ void AppPlatform_linux$getGraphicsExtensions(android_string_t *ret, AppPlatform_
 android_string_t *AppPlatform_linux$getExternalStoragePath(AppPlatform_linux *app_platform);
 
 android_string_t *AppPlatform_linux$getInternalStoragePath(AppPlatform_linux *app_platform);
+
+android_string_t *AppPlatform_linux$getUserdataPath(AppPlatform_linux *app_platform);
 
 EXTERN_SYSV_WRAPPER(AppPlatform_linux$getApplicationId);
 void AppPlatform_linux$getApplicationId(android_string_t *ret, AppPlatform_linux *app_platform);

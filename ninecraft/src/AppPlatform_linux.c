@@ -865,6 +865,11 @@ int AppPlatform_linux$getScreenWidth(AppPlatform_linux *app_platform) {
     return cw;
 }
 
+int AppPlatform_linux$getScreenType(AppPlatform_linux *app_platform) {
+    //puts("debug: AppPlatform_linux::getScreenWidth");
+    return 0;
+}
+
 SYSV_WRAPPER(AppPlatform_linux$getUserInput, 2)
 void AppPlatform_linux$getUserInput(android_vector_t *ret, AppPlatform_linux *app_platform) {
     //puts("debug: AppPlatform_linux::getUserInput");
@@ -1263,6 +1268,18 @@ android_string_t *AppPlatform_linux$getExternalStoragePath(AppPlatform_linux *ap
 
 android_string_t *AppPlatform_linux$getInternalStoragePath(AppPlatform_linux *app_platform) {
     //puts("debug: AppPlatform_linux::getInternalStoragePath");
+    android_string_t *str = (android_string_t *)malloc(sizeof(android_string_t));
+    char *storage_path = (char *)malloc(1024);
+    storage_path[0] = '\0';
+    strcat(storage_path, game_parameters.home_path);
+    strcat(storage_path, "/storage/");
+    android_string_cstr(str, storage_path);
+    free(storage_path);
+    return str;
+}
+
+android_string_t *AppPlatform_linux$getUserdataPath(AppPlatform_linux *app_platform) {
+    //puts("debug: AppPlatform_linux::getUserdataPath");
     android_string_t *str = (android_string_t *)malloc(sizeof(android_string_t));
     char *storage_path = (char *)malloc(1024);
     storage_path[0] = '\0';

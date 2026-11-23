@@ -283,6 +283,13 @@ void gl_get_program_info_log(GLuint program, GLsizei bufSize, GLsizei *length, G
 }
 
 void gl_get_program_i_v(GLuint program, GLenum pname, GLint *params) {
+    if (params) {
+        if (pname == 0x8B82 /* GL_LINK_STATUS */ || pname == 0x8B83 /* GL_VALIDATE_STATUS */) {
+            *params = 1;
+        } else {
+            *params = 0;
+        }
+    }
     return;
 }
 
@@ -291,6 +298,13 @@ void gl_get_shader_info_log(GLuint shader, GLsizei bufSize, GLsizei *length, GLc
 }
 
 void gl_get_shader_i_v(GLuint shader, GLenum pname, GLint *params) {
+    if (params) {
+        if (pname == 0x8B82 /* GL_LINK_STATUS */ || pname == 0x8B83 /* GL_VALIDATE_STATUS */) {
+            *params = 1;
+        } else {
+            *params = 0;
+        }
+    }
     return;
 }
 
