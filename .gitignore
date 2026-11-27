@@ -30,3 +30,5 @@ result
 result*
 build-*/
 home/*
+# temporary, until I figure out how to move minecraftWorlds to the home folder
+minecraftWorlds/*

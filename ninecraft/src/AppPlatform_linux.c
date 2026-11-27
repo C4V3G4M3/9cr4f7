@@ -601,6 +601,27 @@ void AppPlatform_linux$loadTGA_0_9_0(AppPlatform_linux *app_platform, image_data
     stbi_image_free(pixels);
 }
 
+void AppPlatform_linux$loadTGA_0_14_1(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha) {
+    //puts("debug: AppPlatform_linux::loadTGA");
+    int channels;
+
+    char *resource_path_c = android_string_to_str(resource_path);
+    char *str = (char *)malloc(1024);
+
+    str[0] = '\0';
+
+    strcat(str, game_parameters.game_path);
+    strcat(str, "/assets/images/");
+    strcat(str, resource_path_c);
+
+    stbi_uc *pixels = stbi_load(str, &image->width, &image->height, &channels, 0);
+
+    free(str);
+
+    android_string_cstrl((android_string_t *)&image->pixels, (char *)pixels, 4 * image->width * image->height);
+    stbi_image_free(pixels);
+}
+
 SYSV_WRAPPER(AppPlatform_linux$getImagePath, 4)
 void AppPlatform_linux$getImagePath(android_string_t *ret, AppPlatform_linux *app_platform, android_string_t *resource_path, bool is_full) {
     //puts("debug: AppPlatform_linux::getImagePath");
@@ -627,6 +648,26 @@ void AppPlatform_linux$loadPNG_0_9_0(AppPlatform_linux *app_platform, image_data
     //puts("debug: AppPlatform_linux::loadPNG");
 
     stbi_uc *pixels = stbi_load(android_string_to_str(resource_path), &image->width, &image->height, NULL, STBI_rgb_alpha);
+    android_string_cstrl((android_string_t *)&image->pixels, (char *)pixels, 4 * image->width * image->height);
+    stbi_image_free(pixels);
+}
+
+void AppPlatform_linux$loadPNG_0_14_1(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha) {
+    //puts("debug: AppPlatform_linux::loadPNG");
+
+    char *resource_path_c = android_string_to_str(resource_path);
+    char *str = (char *)malloc(1024);
+
+    str[0] = '\0';
+
+    strcat(str, game_parameters.game_path);
+    strcat(str, "/assets/images/");
+    strcat(str, resource_path_c);
+
+    stbi_uc *pixels = stbi_load(str, &image->width, &image->height, NULL, STBI_rgb_alpha);
+
+    free(str);
+
     android_string_cstrl((android_string_t *)&image->pixels, (char *)pixels, 4 * image->width * image->height);
     stbi_image_free(pixels);
 }

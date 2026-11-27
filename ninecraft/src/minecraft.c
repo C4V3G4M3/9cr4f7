@@ -24,6 +24,7 @@ ninecraft_app_handle_back_t ninecraft_app_handle_back = NULL;
 minecraft_client_set_size_t minecraft_client_set_size = NULL;
 minecraft_client_handle_back_t minecraft_client_handle_back = NULL;
 minecraft_update_t minecraft_update = NULL;
+minecraft_client_update_t minecraft_client_update = NULL;
 minecraft_client_construct_t minecraft_client_construct = NULL;
 minecraft_client_init_t minecraft_client_init = NULL;
 app_platform_construct_t app_platform_construct = NULL;
@@ -45,6 +46,8 @@ gui_component_fill_t gui_component_fill = NULL;
 external_level_storage_construct_t external_level_storage_construct = NULL;
 server_instance_construct_t server_instance_construct = NULL;
 minecraft_client_start_local_server_t minecraft_client_start_local_server = NULL;
+level_settings_construct_t level_settings_construct = NULL;
+level_settings_parse_seed_string_t level_settings_parse_seed_string = NULL;
 minecraft_client_leave_game_t minecraft_client_leave_game = NULL;
 
 void gui_component_draw_rect(void *gui_component, int x1, int y1, int x2, int y2, int color, int thickness) {
@@ -371,6 +374,7 @@ void minecraft_setup_hooks(void *handle) {
     minecraft_client_set_size = (minecraft_client_set_size_t)android_dlsym(handle, "_ZN15MinecraftClient7setSizeEiif");
     minecraft_client_handle_back = (minecraft_client_handle_back_t)android_dlsym(handle, "_ZN15MinecraftClient10handleBackEb");
     minecraft_update = (minecraft_update_t)android_dlsym(handle, "_ZN9Minecraft6updateEv");
+    minecraft_client_update = (minecraft_client_update_t)android_dlsym(handle, "_ZN15MinecraftClient6updateEv");
     minecraft_client_construct = (minecraft_client_construct_t)android_dlsym(handle, "_ZN15MinecraftClientC2EiPPc");
     minecraft_client_init = (minecraft_client_init_t)android_dlsym(handle, "_ZN15MinecraftClient4initEv");
     app_platform_construct = (app_platform_construct_t)android_dlsym(handle, "_ZN11AppPlatformC2Ev");
@@ -392,5 +396,7 @@ void minecraft_setup_hooks(void *handle) {
     external_level_storage_construct = (external_level_storage_construct_t)android_dlsym(handle, "_ZN30ExternalFileLevelStorageSourceC1ERKSs");
     server_instance_construct = (server_instance_construct_t)android_dlsym(handle, "_ZN14ServerInstanceC1ER18LevelStorageSource");
     minecraft_client_start_local_server = (minecraft_client_start_local_server_t)android_dlsym(handle, "_ZN15MinecraftClient16startLocalServerESsSs13LevelSettings");
+    level_settings_construct = (level_settings_construct_t)android_dlsym(handle, "_ZN13LevelSettingsC1Ev");
+    level_settings_parse_seed_string = (level_settings_parse_seed_string_t)android_dlsym(handle, "_ZN13LevelSettings15parseSeedStringERKSsj");
     minecraft_client_leave_game = (minecraft_client_leave_game_t)android_dlsym(handle, "_ZN15MinecraftClient9leaveGameEb");
 }

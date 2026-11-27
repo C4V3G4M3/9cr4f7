@@ -52,6 +52,10 @@
 #include <ninecraft/android/android_keycodes.h>
 #include <ninecraft/game_parameters.h>
 
+#ifdef NINECRAFT_HEADLESS
+#include <ninecraft/server/level_settings.h>
+#endif
+
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
@@ -1583,29 +1587,30 @@ void fmod_anjni() {
     anjni_add_method(org_fmod_audiodevice, ANJNI_METHOD_TYPE_VOID, "close", "()V", 0, 0, org_fmod_audiodevice_close);
 }
 
-void *init_server(int version_id, char *storage_path, char *level_path, char *level_name, char *motd, int port, int max_players) {
-    puts("*init_server head");
-    void *external_storage_source;
-    int level_settings;
-    android_string_t storage_path_an, level_path_an, level_name_an, motd_an, level_seed_an;
+bool init_server_0_14_1(const char *level_id) {
+    unsigned char *settings = (unsigned char *)calloc(1, 128);
     
-    android_string_cstr(&storage_path_an, storage_path);
-    android_string_cstr(&level_path_an, level_path);
-    android_string_cstr(&level_name_an, level_name);
-    android_string_cstr(&level_seed_an, "0");
-    android_string_cstr(&motd_an, motd);
+    if (!settings) {
+        puts("out of memory");
+        return false;
+    }
+
+    level_settings_construct(settings);
     
-    external_storage_source = malloc(get_external_level_storage_size(version_id));
-    external_level_storage_construct(external_storage_source, &storage_path_an);
-    
-    //server_instance = malloc(get_server_instance_size(version_id));
-    //server_instance_construct(server_instance, external_storage_source);
-    
-    level_settings = -1;
-    //server_instance_load_level(server_instance, &level_path_an, &level_name_an, &level_settings);
-    //server_instance_start_server(server_instance, &motd_an, port, max_players);
-    minecraft_client_start_local_server(ninecraft_app, &level_name_an, &level_seed_an, level_settings);
-    //return server_instance;
+    android_string_t seed_string;
+
+    android_string_cstr(&seed_string, "ninecraft");
+
+    unsigned int seed = level_settings_parse_seed_string(&seed_string, 0);
+    apply_minecraft_level_settings((LevelSettings *) settings, seed, GAME_TYPE_SURVIVAL, LEVEL_GENERATOR_INFINITE);
+
+    android_string_t id_an, name_an;
+    android_string_cstr(&id_an, level_id);
+    android_string_cstr(&name_an, level_id);
+
+    minecraft_client_start_local_server(ninecraft_app, &id_an, &name_an, settings);
+
+    return true;
 }
 
 bool get_level_name(char *storage_path, char *level_file_name, char *level_name, int level_name_size) {
@@ -2164,8 +2169,8 @@ int main(int argc, char **argv) {
             plat->vtable = (void **)&platform_vtable_0_14_1;
             platform_vtable_0_14_1.getDataUrl = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDataUrl);
             platform_vtable_0_14_1.getImagePath = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getImagePath);
-            platform_vtable_0_14_1.loadPNG = (void *)AppPlatform_linux$loadPNG_0_9_0;
-            platform_vtable_0_14_1.loadTGA = (void *)AppPlatform_linux$loadTGA_0_9_0;
+            platform_vtable_0_14_1.loadPNG = (void *)AppPlatform_linux$loadPNG_0_14_1;
+            platform_vtable_0_14_1.loadTGA = (void *)AppPlatform_linux$loadTGA_0_14_1;
             platform_vtable_0_14_1.getDateString = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$getDateString);
             platform_vtable_0_14_1.readAssetFile = (void *)GET_SYSV_WRAPPER(AppPlatform_linux$readAssetFile_0_9_0);
             platform_vtable_0_14_1.getScreenHeight = (void *)AppPlatform_linux$getScreenHeight;
@@ -2261,14 +2266,12 @@ int main(int argc, char **argv) {
     mod_loader_execute_on_minecraft_init(ninecraft_app, version_id);
     
 #ifdef NINECRAFT_HEADLESS
-    if (!get_level_name(storage_path, game_parameters.server_level_file, server_level_name, sizeof(server_level_name) / sizeof(char))) {
-        printf("Could not find level by file name '%s'. (Must be file name, and not level name or file path)\n", game_parameters.server_level_file);
-        exit(1);
+    if (version_id >= version_id_0_14_1) {
+        if (!init_server_0_14_1(game_parameters.server_level_file)) {
+            puts("Could not start the 0.14.1 server");
+            exit(1);
+        }
     }
-    
-    server_instance = init_server(version_id, storage_path, game_parameters.server_level_file, server_level_name, game_parameters.server_motd,
-        game_parameters.server_port, game_parameters.server_max_players);
-    *(void **)((char *)ninecraft_app + 0x15c) = server_instance; // serverInstance
 #endif
     
     if (version_id >= version_id_0_1_0_touch) {
@@ -2408,7 +2411,9 @@ int main(int argc, char **argv) {
             call_with_custom_stack(ninecraft_app_update, NULL, 1024 * 1024, 1, ninecraft_app);
         }
 #else
-        if (version_id >= version_id_0_10_0) {
+        if (version_id >= version_id_0_14_1) {
+            minecraft_client_update(ninecraft_app);
+        } else if (version_id >= version_id_0_10_0) {
             minecraft_update(ninecraft_app);
         } else {
             ninecraft_app_update(ninecraft_app);

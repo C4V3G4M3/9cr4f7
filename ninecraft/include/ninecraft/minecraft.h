@@ -690,6 +690,10 @@ typedef void (*minecraft_update_t)(void *minecraft);
 
 extern minecraft_update_t minecraft_update;
 
+typedef void (*minecraft_client_update_t)(void *minecraft);
+
+extern minecraft_client_update_t minecraft_client_update;
+
 typedef void (*minecraft_client_construct_t)(void *minecraft_client, int argc, char **argv);
 
 extern minecraft_client_construct_t minecraft_client_construct;
@@ -769,9 +773,17 @@ typedef void (*server_instance_construct_t)(void *server_instance, void *externa
 
 extern server_instance_construct_t server_instance_construct;
 
-typedef void (*minecraft_client_start_local_server_t)(void *minecraft_client_instance, android_string_t *lavel_name, android_string_t *level_seed, int level_settings);
+typedef int (*minecraft_client_start_local_server_t)(void *minecraft_client_instance, android_string_t *lavel_name, android_string_t *level_seed, void* level_settings);
 
 extern minecraft_client_start_local_server_t minecraft_client_start_local_server;
+
+typedef void (*level_settings_construct_t)(void *settings);
+
+extern level_settings_construct_t level_settings_construct;
+
+typedef unsigned int (*level_settings_parse_seed_string_t)(void *input, unsigned int defaultSeed);
+
+extern level_settings_parse_seed_string_t level_settings_parse_seed_string;
 
 typedef void (*minecraft_client_leave_game_t)(void *minecraft_client, bool return_to_title_screen);
 

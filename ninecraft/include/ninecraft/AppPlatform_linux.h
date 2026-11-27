@@ -73,12 +73,16 @@ void AppPlatform_linux$loadTGA(AppPlatform_linux *app_platform, image_data_t *im
 
 void AppPlatform_linux$loadTGA_0_9_0(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha);
 
+void AppPlatform_linux$loadTGA_0_14_1(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha);
+
 EXTERN_SYSV_WRAPPER(AppPlatform_linux$getImagePath);
 void AppPlatform_linux$getImagePath(android_string_t *ret, AppPlatform_linux *app_platform, android_string_t *resource_path, bool is_full);
 
 void AppPlatform_linux$loadPNG(AppPlatform_linux *app_platform, image_data_t *image, android_string_t *resource_path, bool alpha);
 
 void AppPlatform_linux$loadPNG_0_9_0(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha);
+
+void AppPlatform_linux$loadPNG_0_14_1(AppPlatform_linux *app_platform, image_data_0_9_0_t *image, android_string_t *resource_path, bool alpha);
 
 EXTERN_SYSV_WRAPPER(AppPlatform_linux$getLoginInformation);
 void AppPlatform_linux$getLoginInformation(login_information_t *ret, AppPlatform_linux *app_platform);
